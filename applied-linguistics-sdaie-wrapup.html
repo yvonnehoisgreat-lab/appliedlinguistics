@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applied Linguistics &amp; SDAIE Final Wrap-Up Game</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --accent: #0d9488;
+    --accent-bg: #f0fdfa;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --correct: #16a34a;
+    --correct-bg: #f0fdf4;
+    --wrong: #dc2626;
+    --wrong-bg: #fef2f2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 16px;
+  }
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), #1d4ed8);
+    color: #fff;
+    padding: 20px 24px;
+  }
+  header h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  header p {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  select {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .stats {
+    display: flex;
+    gap: 14px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .badge {
+    background: #fff;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+  .progress-wrap {
+    height: 6px;
+    background: #e2e8f0;
+    width: 100%;
+  }
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .card-body {
+    padding: 24px;
+  }
+  .module-tag {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+  }
+  .question-text {
+    font-size: 1.08rem;
+    font-weight: 600;
+    margin-bottom: 18px;
+    color: #0f172a;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .option-btn {
+    text-align: left;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.95rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--primary-light);
+    background: #eff6ff;
+  }
+  .option-btn:disabled {
+    cursor: default;
+  }
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: #14532d;
+    font-weight: 600;
+  }
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: #7f1d1d;
+  }
+  .opt-letter {
+    font-weight: 700;
+    min-width: 22px;
+  }
+  .feedback-box {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 8px;
+    border-left: 4px solid var(--accent);
+    background: var(--accent-bg);
+    display: none;
+  }
+  .feedback-box.show {
+    display: block;
+  }
+  .feedback-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+    color: #115e59;
+  }
+  .sdaie-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #99f6e4;
+    font-size: 0.9rem;
+    color: #134e4a;
+  }
+  .sdaie-label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    display: block;
+    margin-bottom: 2px;
+    color: #0f766e;
+  }
+  .nav-footer {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--primary);
+    color: #fff;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #1e40af; }
+  .btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+  .btn-secondary {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-secondary:hover { background: #cbd5e1; }
+  .summary-view {
+    display: none;
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .summary-view.show { display: block; }
+  .score-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #eff6ff;
+    border: 4px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .score-circle span { font-size: 1.6rem; }
+  .score-circle small { font-size: 0.78rem; color: var(--muted); }
+  .takeaway-list {
+    text-align: left;
+    margin: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .takeaway-item {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary-light);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Applied Linguistics &amp; SDAIE Capstone Review</h1>
+    <p>Interactive wrap-up activity for educators: test your core linguistics knowledge &amp; classroom takeaways.</p>
+  </header>
+
+  <div class="controls">
+    <div class="filter-group">
+      <label for="moduleFilter">Module:</label>
+      <select id="moduleFilter">
+        <option value="ALL">All Course Modules (11 Questions)</option>
+        <option value="Why Study Language">Why Study Language</option>
+        <option value="Second Language Acquisition (SLA)">Second Language Acquisition (SLA)</option>
+        <option value="Literacy">Literacy</option>
+        <option value="Phonetics">Phonetics</option>
+        <option value="Morphology">Morphology</option>
+        <option value="Syntax">Syntax</option>
+        <option value="Grammar">Grammar</option>
+        <option value="Semantics">Semantics</option>
+        <option value="Pragmatics">Pragmatics</option>
+        <option value="Discourse & Conversation Analysis">Discourse &amp; Conversation Analysis</option>
+        <option value="Language and Culture">Language and Culture</option>
+      </select>
+    </div>
+    <div class="stats">
+      <div class="badge" id="qCounter">Question 1 of 11</div>
+      <div class="badge" id="scoreCounter">Score: 0</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="card-body" id="quizView">
+    <div class="module-tag" id="moduleTag">Module</div>
+    <div class="question-text" id="questionText">Loading...</div>
+    <div class="options" id="optionsContainer"></div>
+
+    <div class="feedback-box" id="feedbackBox">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <div id="explanationText" style="font-size:0.92rem;"></div>
+      <div class="sdaie-box">
+        <span class="sdaie-label">SDAIE Classroom Takeaway</span>
+        <span id="sdaieText"></span>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn btn-secondary" id="restartBtn">Restart</button>
+      <button class="btn" id="nextBtn" disabled>Next Question &rarr;</button>
+    </div>
+  </div>
+
+  <div class="summary-view" id="summaryView">
+    <div class="score-circle">
+      <span id="finalScore">0/11</span>
+      <small>Final Score</small>
+    </div>
+    <h2 style="margin-bottom:6px;">Course Wrap-Up Complete!</h2>
+    <p style="color:var(--muted); font-size:0.95rem;">Here are your core SDAIE &amp; Applied Linguistics takeaways for the classroom:</p>
+    <div class="takeaway-list" id="summaryTakeaways"></div>
+    <button class="btn" id="playAgainBtn">Play Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    module: "Why Study Language",
+    question: "A teacher notices an English Learner uses double negatives ('I don't have no pencil') and assumes the student lacks logical thinking. What foundational linguistic principle corrects this misconception?",
+    options: [
+      "All human language varieties are rule-governed, systematic, and equally capable of expressing complex thought.",
+      "Written standard grammar always precedes oral language development.",
+      "Double negatives indicate an inability to acquire academic syntax.",
+      "First-language dialects must be eradicated before second-language acquisition can begin."
+    ],
+    answer: 0,
+    explanation: "Linguistics demonstrates that non-standard dialects (such as African American English or Chicano English) follow consistent, systematic grammatical rules—they are linguistic differences, not cognitive deficits.",
+    sdaie: "Validate students' home language varieties while explicitly bridging to academic register ('code-meshing' or contrastive charts) rather than stigmatizing their speech."
+  },
+  {
+    module: "Second Language Acquisition (SLA)",
+    question: "According to Stephen Krashen's Input Hypothesis, how do learners acquire a second language most effectively?",
+    options: [
+      "By memorizing isolated bilingual vocabulary lists before hearing sentences.",
+      "By understanding messages slightly above their current proficiency level (i + 1) in a low-anxiety environment.",
+      "By having every spoken grammatical error immediately corrected in front of peers.",
+      "By copying grammar rules silently from the board without interaction."
+    ],
+    answer: 1,
+    explanation: "Comprehensible Input (i + 1) occurs when context, visuals, and gestures help learners decode language one step beyond their current level while keeping their Affective Filter low.",
+    sdaie: "Never turn your back on the class! Use facial cues, pointing to pre-written visuals, realia, and graphic organizers to make grade-level content comprehensible."
+  },
+  {
+    module: "Literacy",
+    question: "Jim Cummins distinguishes between BICS (conversational fluency) and CALP (academic language proficiency). Why is this distinction crucial for upper-elementary and secondary teachers?",
+    options: [
+      "Students who chat fluently on the playground may still need 5–7 years of scaffolding to master dense textbook literacy.",
+      "CALP develops automatically within six months of arrival in an English-speaking school.",
+      "BICS is harder to acquire than academic writing.",
+      "Reading comprehension depends solely on decoding speed, not background knowledge."
+    ],
+    answer: 0,
+    explanation: "Social language (BICS) is context-embedded and develops in 1–3 years, whereas Academic Language (CALP) is context-reduced and cognitively demanding, taking 5–7+ years.",
+    sdaie: "Do not exit or stop scaffolding an ELL just because they sound fluent in casual conversation; pre-teach academic text structures and tier-2/tier-3 vocabulary."
+  },
+  {
+    module: "Phonetics",
+    question: "A native Spanish-speaking student writes 'eschool' for 'school' and 'bery' for 'very'. Which phonological concept explains both patterns?",
+    options: [
+      "Random spelling carelessness",
+      "L1 phonotactic and phonemic transfer (Spanish lacks initial /s/+consonant clusters and merges /b/ and /v/)",
+      "A speech-motor articulation disorder",
+      "Overgeneralization of English irregular past tense"
+    ],
+    answer: 1,
+    explanation: "Spanish syllable structure does not allow word-initial /sk/ clusters (prompting an epenthetic /e/), and /b/ and /v/ are not separate phonemes in Spanish.",
+    sdaie: "Recognize predictable L1 phonological transfer! Focus on clear articulation while facing students so they can see lip and tongue placement, without penalizing accents during content assessments."
+  },
+  {
+    module: "Morphology",
+    question: "How many morphemes are in the word 'unbelievable', and how can analyzing them help English Learners?",
+    options: [
+      "One morpheme; it must be memorized as a single sight word.",
+      "Two morphemes ('un-' + 'believable').",
+      "Three morphemes ('un-' prefix + 'believe' root + '-able' suffix), helping students unlock dozens of related words.",
+      "Four morphemes ('un-' + 'be-' + 'lieve' + '-able')."
+    ],
+    answer: 2,
+    explanation: "'Unbelievable' consists of the bound derivational prefix 'un-' (not), the free root 'believe', and the bound derivational suffix '-able' (capable of).",
+    sdaie: "Teach high-utility Greek/Latin roots and affixes visually on word walls so students can dissect unfamiliar academic words across science, math, and history."
+  },
+  {
+    module: "Syntax",
+    question: "Look at the sentence: 'The students who studied the syntax tree passed the exam.' What syntactic role does 'who studied the syntax tree' play?",
+    options: [
+      "Independent main clause",
+      "Dependent relative (adjective) clause modifying 'The students'",
+      "Prepositional phrase showing location",
+      "Coordinating conjunction"
+    ],
+    answer: 1,
+    explanation: "It is a dependent relative clause introduced by 'who' that embeds extra descriptive information directly inside the noun phrase 'The students'.",
+    sdaie: "Complex embedded clauses are a major stumbling block in textbooks. Break long sentences into kernel sentences visually on the board and provide sentence frames for student responses."
+  },
+  {
+    module: "Grammar",
+    question: "What is the key difference between descriptive grammar and prescriptive grammar in a linguistically informed classroom?",
+    options: [
+      "Descriptive grammar describes how speakers actually use language systematically; prescriptive grammar enforces formal editorial rules.",
+      "Descriptive grammar only applies to poetry, while prescriptive grammar applies to speech.",
+      "Prescriptive grammar is used by linguists; descriptive grammar is banned in schools.",
+      "There is no difference between the two approaches."
+    ],
+    answer: 0,
+    explanation: "Descriptive grammar examines authentic patterns in human speech, whereas prescriptive grammar sets conventions for formal writing (like avoiding split infinitives).",
+    sdaie: "Teach formal academic conventions as a specialized toolkit for specific audiences—without labeling students' everyday grammatical patterns as 'broken'."
+  },
+  {
+    module: "Semantics",
+    question: "In a science lesson, an ELL is confused when the teacher says 'Look at the table to find the data,' picturing a wooden desk. What semantic feature is causing confusion?",
+    options: [
+      "Polysemy / homonymy (words with multiple meanings across everyday vs. academic contexts)",
+      "Morphological inflection",
+      "Syntactic passive voice",
+      "Phonemic aspiration"
+    ],
+    answer: 0,
+    explanation: "Words like 'table', 'cell', 'volume', and 'function' carry everyday meanings (BICS) alongside specialized academic meanings (CALP).",
+    sdaie: "Explicitly contrast everyday meanings with subject-specific meanings using dual-column visual charts and realia before starting a lesson."
+  },
+  {
+    module: "Pragmatics",
+    question: "A teacher asks a student, 'Can you open the window?' and the student simply replies 'Yes' without moving. Which pragmatic concept did the student miss?",
+    options: [
+      "Indirect speech act (a polite request phrased grammatically as a yes/no question)",
+      "Irregular verb conjugation",
+      "Phonological assimilation",
+      "Derivational morphology"
+    ],
+    answer: 0,
+    explanation: "Pragmatics studies meaning in social context. Although the literal syntax is an interrogative, its illocutionary force is a polite directive.",
+    sdaie: "Use clear, direct classroom instructions paired with gestures, and explicitly teach culturally embedded pragmatic norms like indirect requests and hedging."
+  },
+  {
+    module: "Discourse & Conversation Analysis",
+    question: "In traditional classroom discourse, teachers often rely on the IRE pattern (Initiation–Response–Evaluation). How can modifying this discourse structure benefit English Learners?",
+    options: [
+      "Replacing rapid single-student IRE with Think-Pair-Share and follow-up prompts increases student talk time and lowers anxiety.",
+      "Increasing teacher talk time to 95% ensures students hear more vocabulary.",
+      "Eliminating wait time forces faster spontaneous English production.",
+      "Restricting answers to one-word responses prevents grammatical errors."
+    ],
+    answer: 0,
+    explanation: "Strict IRE limits peer interaction and puts individual students on the spot. Expanding turn-taking and extending wait time (3–5+ seconds) fosters deeper academic discourse.",
+    sdaie: "Build structured cooperative routines (Think-Pair-Share, Numbered Heads Together) with visible sentence starters so every learner rehearses academic language safely."
+  },
+  {
+    module: "Language and Culture",
+    question: "A newcomer student avoids direct eye contact when being corrected by the teacher. Through a Language & Culture lens, how should the teacher interpret this?",
+    options: [
+      "In many cultures, lowering one's gaze toward an authority figure is a sign of respect, not defiance or dishonesty.",
+      "The student is refusing to participate in the lesson.",
+      "The student has not acquired basic English pronouns.",
+      "Direct eye contact is a universal biological instinct for respect."
+    ],
+    answer: 0,
+    explanation: "Non-verbal communication norms—such as eye contact, turn-taking pauses, and personal space—vary widely across cultures and shape classroom interactions.",
+    sdaie: "Cultivate intercultural competence: avoid misinterpreting culturally respectful behaviors as disengagement, and treat students' cultural backgrounds as intellectual assets."
+  }
+];
+
+let filteredQuestions = [...questions];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+
+const moduleFilter = document.getElementById("moduleFilter");
+const qCounter = document.getElementById("qCounter");
+const scoreCounter = document.getElementById("scoreCounter");
+const progressBar = document.getElementById("progressBar");
+const moduleTag = document.getElementById("moduleTag");
+const questionText = document.getElementById("questionText");
+const optionsContainer = document.getElementById("optionsContainer");
+const feedbackBox = document.getElementById("feedbackBox");
+const feedbackTitle = document.getElementById("feedbackTitle");
+const explanationText = document.getElementById("explanationText");
+const sdaieText = document.getElementById("sdaieText");
+const nextBtn = document.getElementById("nextBtn");
+const restartBtn = document.getElementById("restartBtn");
+const playAgainBtn = document.getElementById("playAgainBtn");
+const quizView = document.getElementById("quizView");
+const summaryView = document.getElementById("summaryView");
+const finalScore = document.getElementById("finalScore");
+const summaryTakeaways = document.getElementById("summaryTakeaways");
+
+function startQuiz() {
+  const selected = moduleFilter.value;
+  filteredQuestions = selected === "ALL"
+    ? [...questions]
+    : questions.filter(q => q.module === selected);
+  currentIndex = 0;
+  score = 0;
+  answered = false;
+  quizView.style.display = "block";
+  summaryView.classList.remove("show");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  nextBtn.disabled = true;
+  feedbackBox.classList.remove("show");
+
+  const q = filteredQuestions[currentIndex];
+  qCounter.textContent = `Question ${currentIndex + 1} of ${filteredQuestions.length}`;
+  scoreCounter.textContent = `Score: ${score}`;
+  progressBar.style.width = `${((currentIndex) / filteredQuestions.length) * 100}%`;
+
+  moduleTag.textContent = q.module;
+  questionText.textContent = q.question;
+  optionsContainer.innerHTML = "";
+
+  const letters = ["A", "B", "C", "D"];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}.</span><span>${opt}</span>`;
+    btn.addEventListener("click", () => handleAnswer(idx, btn));
+    optionsContainer.appendChild(btn);
+  });
+
+  nextBtn.textContent = currentIndex === filteredQuestions.length - 1
+    ? "Finish & View Takeaways"
+    : "Next Question →";
+}
+
+function handleAnswer(selectedIdx, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const q = filteredQuestions[currentIndex];
+  const allBtns = optionsContainer.querySelectorAll(".option-btn");
+
+  allBtns.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === q.answer) {
+      btn.classList.add("correct");
+    } else if (idx === selectedIdx) {
+      btn.classList.add("wrong");
+    }
+  });
+
+  if (selectedIdx === q.answer) {
+    score++;
+    feedbackTitle.textContent = "Spot on!";
+    feedbackTitle.style.color = "#15803d";
+  } else {
+    feedbackTitle.textContent = "Not quite — let's unpack why:";
+    feedbackTitle.style.color = "#b91c1c";
+  }
+
+  scoreCounter.textContent = `Score: ${score}`;
+  explanationText.textContent = q.explanation;
+  sdaieText.textContent = q.sdaie;
+  feedbackBox.classList.add("show");
+  nextBtn.disabled = false;
+}
+
+function showSummary() {
+  progressBar.style.width = "100%";
+  quizView.style.display = "none";
+  summaryView.classList.add("show");
+  finalScore.textContent = `${score}/${filteredQuestions.length}`;
+
+  summaryTakeaways.innerHTML = "";
+  filteredQuestions.forEach(q => {
+    const div = document.createElement("div");
+    div.className = "takeaway-item";
+    div.innerHTML = `<strong>${q.module}:</strong> ${q.sdaie}`;
+    summaryTakeaways.appendChild(div);
+  });
+}
+
+nextBtn.addEventListener("click", () => {
+  if (currentIndex < filteredQuestions.length - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    showSummary();
+  }
+});
+
+moduleFilter.addEventListener("change", startQuiz);
+restartBtn.addEventListener("click", startQuiz);
+playAgainBtn.addEventListener("click", startQuiz);
+
+startQuiz();
+</script>
+
+</body>
+</html>
